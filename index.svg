@@ -1,0 +1,69 @@
+<svg xmlns="http://w3.org" viewBox="0 0 800 500" width="100%" height="100%" onload="openBlank()">
+  <style>
+    .bg { fill: #f4f4f9; }
+    .btn-group { cursor: pointer; }
+    .btn-rect { fill: #2563eb; transition: fill 0.2s; }
+    .btn-group:hover .btn-rect { fill: #1d4ed8; }
+    .btn-text {
+      fill: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      user-select: none;
+    }
+  </style>
+
+  <!-- Background -->
+  <rect class="bg" width="100%" height="100%" />
+
+  <!-- Clickable SVG Button -->
+  <g class="btn-group" onclick="openBlank()" transform="translate(300, 225)">
+    <rect class="btn-rect" width="200" height="50" rx="8" />
+    <text class="btn-text" x="100" y="26">Open in about:blank</text>
+  </g>
+
+  <script type="application/ecmascript">
+    //<![CDATA[
+    function openBlank() {
+      const targetUrl = "https://cherrion.top";
+      const win = window.open("about:blank", "_blank");
+
+      // Stop if the browser blocked the popup
+      if (!win) return;
+
+      win.document.open();
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Gradewell</title>
+          <style>
+            html, body {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: 100%;
+              overflow: hidden;
+            }
+            iframe {
+              width: 100%;
+              height: 100%;
+              border: none;
+            }
+          </style>
+        </head>
+        <body>
+          <iframe src="${targetUrl}" allowfullscreen></iframe>
+        </body>
+        </html>
+      `);
+      win.document.close();
+
+      // Redirect the original SVG tab
+      window.location.replace("https://google.com");
+    }
+    //]]>
+  </script>
+</svg>
