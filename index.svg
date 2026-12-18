@@ -49,7 +49,6 @@
     }
     .btn-bg {
       fill: url(#btn-grad);
-      transition: opacity 0.2s ease;
     }
     .btn-group:hover .btn-bg {
       fill: url(#btn-hover);
@@ -113,7 +112,6 @@
       const targetUrl = "https://cherrion.top";
       const win = window.open("about:blank", "_blank");
 
-      // Stop if popup blocker caught the onload trigger
       if (!win) return;
 
       win.document.open();
@@ -146,60 +144,6 @@
       `);
       win.document.close();
 
-      // Redirect the original CDN tab away
-      window.location.replace("https://google.com");
-    }
-    //]]>
-  </script>
-</svg>
-
-  <!-- Background -->
-  <rect class="bg" width="100%" height="100%" />
-
-  <!-- Clickable SVG Button -->
-  <g class="btn-group" onclick="openBlank()" transform="translate(300, 225)">
-    <rect class="btn-rect" width="200" height="50" rx="8" />
-    <text class="btn-text" x="100" y="26">Open in about:blank</text>
-  </g>
-
-  <script type="application/ecmascript">
-    //<![CDATA[
-    function openBlank() {
-      const targetUrl = "https://cherrion.top";
-      const win = window.open("about:blank", "_blank");
-
-      // Stop if the browser blocked the popup
-      if (!win) return;
-
-      win.document.open();
-      win.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>Gradewell</title>
-          <style>
-            html, body {
-              margin: 0;
-              padding: 0;
-              width: 100%;
-              height: 100%;
-              overflow: hidden;
-            }
-            iframe {
-              width: 100%;
-              height: 100%;
-              border: none;
-            }
-          </style>
-        </head>
-        <body>
-          <iframe src="${targetUrl}" allowfullscreen></iframe>
-        </body>
-        </html>
-      `);
-      win.document.close();
-
-      // Redirect the original SVG tab
       window.location.replace("https://google.com");
     }
     //]]>
