@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>X-Quest: Ultimate Algebra Arena</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #273549;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #1e293b, #0f172a 70%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    width: 100%;
+    max-width: 820px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  h1, h2, h3 { margin-top: 0; }
+  h1 {
+    font-size: 2.3rem;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  p { color: var(--muted); line-height: 1.55; }
+  .btn {
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #0f172a;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+  .btn:active { transform: translateY(0); }
+  .btn-secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-warn {
+    background: var(--warn);
+    color: #0f172a;
+  }
+  .btn-success {
+    background: var(--success);
+    color: #0f172a;
+  }
+  .grid-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .option-card {
+    background: var(--card-2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+  .option-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .option-card h3 { margin-bottom: 6px; font-size: 1.15rem; }
+  .option-card span { font-size: 0.88rem; color: var(--muted); display: block; }
+  input[type="text"], input[type="number"], input[type="password"] {
+    background: #0f172a;
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    width: 100%;
+    max-width: 260px;
+    text-align: center;
+    letter-spacing: 3px;
+    font-weight: 700;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  .row-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    align-items: center;
+  }
+  .question-box {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin: 16px 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  @media (max-width: 600px) { .choices { grid-template-columns: 1fr; } }
+  .choice-btn {
+    background: var(--card-2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .choice-btn:hover { border-color: var(--accent); background: #2d3e57; }
+  .step-box {
+    background: rgba(56, 189, 248, 0.1);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .calc-btn {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .calc-btn:hover { border-color: var(--accent); }
+  .calc-display {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 8px;
+    text-align: right;
+    font-family: monospace;
+    font-size: 1.3rem;
+    min-height: 48px;
+    overflow-x: auto;
+  }
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .game-card {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 600;
+  }
+  .game-card:hover { border-color: var(--success); }
+  .shutdown-banner {
+    background: rgba(239, 68, 68, 0.18);
+    border: 2px solid var(--danger);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .arcade-banner {
+    background: rgba(34, 197, 94, 0.15);
+    border: 2px solid var(--success);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .answer-key-item {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  canvas {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+    margin: 10px auto;
+    max-width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<!-- Global Restart Confirmation Modal -->
+<div class="modal-backdrop" id="restartModal">
+  <div class="modal">
+    <h2 style="color: var(--danger);">⚠️ ARE YOU SURE?</h2>
+    <p>Restarting everything will erase your current progress and take you back to the Seed Gate.</p>
+    <div class="row-actions" style="justify-content: center;">
+      <button class="btn btn-danger" onclick="confirmRestart()">Yes, Restart Everything</button>
+      <button class="btn btn-secondary" onclick="closeModal('restartModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Blitz Mode Confirmation Modal -->
+<div class="modal-backdrop" id="blitzModal">
+  <div class="modal">
+    <h2 style="color: var(--warn);">⚡ BLITZ MODE: ARE YOU SURE?</h2>
+    <p>You only get <strong>30 minutes</strong> for 20 solving-for-x questions, and you cannot go back once you click an answer!</p>
+    <div class="row-actions" style="justify-content: center;">
+      <button class="btn btn-warn" onclick="confirmBlitz()">Yes, Start 30-Min Blitz!</button>
+      <button class="btn btn-secondary" onclick="closeModal('blitzModal')">Go Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- Calculator Modal -->
+<div class="modal-backdrop" id="calcModal">
+  <div class="modal" style="max-width: 360px;">
+    <h3>🧮 X-Quest Calculator</h3>
+    <div id="calcLockScreen">
+      <p style="font-size: 0.9rem;">Enter the <strong>first 10 digits of Pi</strong> (no decimal, starts with 3) to unlock:</p>
+      <input type="text" id="piCodeInput" maxlength="10" placeholder="314..." oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+      <p id="piError" style="color: var(--danger); font-size: 0.85rem; min-height: 20px;"></p>
+      <div class="row-actions" style="justify-content: center; margin-top: 8px;">
+        <button class="btn" onclick="unlockCalc()">Unlock</button>
+        <button class="btn btn-secondary" onclick="closeModal('calcModal')">Close</button>
+      </div>
+    </div>
+    <div id="calcBody" style="display:none;">
+      <div class="calc-display" id="calcDisplay">0</div>
+      <div class="calc-grid">
+        <button class="calc-btn" onclick="calcPress('7')">7</button>
+        <button class="calc-btn" onclick="calcPress('8')">8</button>
+        <button class="calc-btn" onclick="calcPress('9')">9</button>
+        <button class="calc-btn" onclick="calcPress('/')">÷</button>
+        <button class="calc-btn" onclick="calcPress('4')">4</button>
+        <button class="calc-btn" onclick="calcPress('5')">5</button>
+        <button class="calc-btn" onclick="calcPress('6')">6</button>
+        <button class="calc-btn" onclick="calcPress('*')">×</button>
+        <button class="calc-btn" onclick="calcPress('1')">1</button>
+        <button class="calc-btn" onclick="calcPress('2')">2</button>
+        <button class="calc-btn" onclick="calcPress('3')">3</button>
+        <button class="calc-btn" onclick="calcPress('-')">−</button>
+        <button class="calc-btn" onclick="calcPress('C')">C</button>
+        <button class="calc-btn" onclick="calcPress('0')">0</button>
+        <button class="calc-btn" onclick="calcPress('.')">.</button>
+        <button class="calc-btn" onclick="calcPress('+')">+</button>
+        <button class="calc-btn" style="grid-column: span 2;" onclick="calcPress('(')">(</button>
+        <button class="calc-btn" style="grid-column: span 2;" onclick="calcPress(')')">)</button>
+        <button class="calc-btn" style="grid-column: span 4; background: var(--accent); color: #0f172a;" onclick="calcEval()">=</button>
+      </div>
+      <div class="row-actions" style="justify-content: center; margin-top: 12px;">
+        <button class="btn btn-secondary" onclick="closeModal('calcModal')">Close Calculator</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Deterministic PRNG (Mulberry32)
+function createRNG(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const state = {
+  screen: 'seed', // seed, intro, difficulty, testMode, studyMode, ready, test, answerKey, results, arcade
+  seed: 6767,
+  difficulty: 'Easy', // Easy, Normal, Hard
+  testMode: 'Equations Only', // Equations Only, Word Problem, Mixed
+  studyMode: 'Practice', // Practice, Timer, Answer Key
+  timerLabel: '1 Hour (Normal Test)',
+  timerSeconds: 3600,
+  timeLeft: 3600,
+  timerInterval: null,
+  questions: [],
+  currentIndex: 0,
+  userAnswers: [],
+  calcUnlocked: false,
+  calcExpr: '',
+  activeGame: null
+};
+
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function requestRestart() { openModal('restartModal'); }
+function confirmRestart() {
+  clearInterval(state.timerInterval);
+  closeModal('restartModal');
+  state.screen = 'seed';
+  state.currentIndex = 0;
+  state.userAnswers = [];
+  state.calcUnlocked = false;
+  state.calcExpr = '';
+  state.activeGame = null;
+  render();
+}
+
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { [a, b] = [b, a % b]; }
+  return a || 1;
+}
+
+function formatFrac(num, den) {
+  if (den < 0) { num = -num; den = -den; }
+  const g = gcd(num, den);
+  num /= g; den /= g;
+  return den === 1 ? `${num}` : `${num}/${den}`;
+}
+
+function shuffleWithRNG(arr, rng) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function generateQuestions() {
+  // Combine seed + difficulty + testMode into deterministic hash so same seed = same questions
+  let modeOffset = (state.difficulty === 'Easy' ? 11 : state.difficulty === 'Normal' ? 29 : 53)
+                 + (state.testMode === 'Equations Only' ? 7 : state.testMode === 'Word Problem' ? 19 : 37);
+  const rng = createRNG(state.seed * 10007 + modeOffset);
+  const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+
+  const qs = [];
+  for (let i = 0; i < 20; i++) {
+    let type = state.testMode;
+    if (type === 'Mixed') {
+      type = (i % 2 === 0) ? 'Equations Only' : 'Word Problem';
+    }
+
+    let qObj;
+    if (state.difficulty === 'Easy') {
+      qObj = genEasy(type, randInt, rng);
+    } else if (state.difficulty === 'Normal') {
+      qObj = genNormal(type, randInt, rng);
+    } else {
+      qObj = genHard(type, randInt, rng, i);
+    }
+    qs.push(qObj);
+  }
+  state.questions = qs;
+}
+
+function makeChoices(correctStr, distractors, rng) {
+  const set = new Set([correctStr]);
+  for (const d of distractors) {
+    if (d !== correctStr) set.add(d);
+    if (set.size === 4) break;
+  }
+  let bump = 1;
+  while (set.size < 4) {
+    set.add(`${correctStr} + ${bump}`);
+    bump++;
+  }
+  return shuffleWithRNG([...set], rng);
+}
+
+function genEasy(type, randInt, rng) {
+  const x = randInt(-12, 15);
+  const a = randInt(2, 9);
+  const b = randInt(-15, 20);
+  const c = a * x + b;
+  const signB = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+  const correct = `x = ${x}`;
+  const choices = makeChoices(correct, [
+    `x = ${x + 2}`,
+    `x = ${x - 2}`,
+    `x = ${-x}`,
+    `x = ${x + a}`
+  ], rng);
+
+  if (type === 'Equations Only') {
+    return {
+      prompt: `Solve for x:  ${a}x ${signB} = ${c}`,
+      correct,
+      choices,
+      steps: [
+        `Start with: ${a}x ${signB} = ${c}`,
+        `${b >= 0 ? 'Subtract ' + b : 'Add ' + Math.abs(b)} on both sides: ${a}x = ${c - b}`,
+        `Divide both sides by ${a}: x = ${x}`
+      ]
+    };
+  } else {
+    const templates = [
+      `Alex buys ${a} identical mystery boxes and pays a $${Math.abs(b)} ${b >= 0 ? 'shipping fee' : 'coupon discount'}. The total comes out to $${c}. If x is the cost of one box, solve for x.`,
+      `A number x is multiplied by ${a}, and then ${Math.abs(b)} is ${b >= 0 ? 'added to' : 'subtracted from'} the result to get ${c}. Find x.`,
+      `Maya earns $${a} per hour for x hours plus a $${Math.abs(b)} ${b >= 0 ? 'bonus' : 'deduction'}, ending with $${c}. Solve for x.`
+    ];
+    return {
+      prompt: templates[randInt(0, templates.length - 1)],
+      correct,
+      choices,
+      steps: [
+        `Set up equation: ${a}x ${signB} = ${c}`,
+        `Isolate ${a}x: ${a}x = ${c - b}`,
+        `Divide by ${a}: x = ${x}`
+      ]
+    };
+  }
+}
+
+function genNormal(type, randInt, rng) {
+  // Fractions solving for x
+  const den = randInt(2, 7);
+  const num = randInt(1, 9);
+  const xNum = randInt(-9, 12);
+  const xDen = randInt(1, 4);
+  const ansStr = formatFrac(xNum, xDen);
+  const correct = `x = ${ansStr}`;
+
+  // Equation: (num/den)x + b = c/den  -> let's construct cleanly: (1/den)x + b = c
+  const b = randInt(-6, 8);
+  // Let x = ansStr = p/q. Equation: x / den + b = (p + b*den*q) / (den*q)
+  const g = gcd(xNum, xDen);
+  const p = xNum / g, q = xDen / g;
+  const rhsNum = p + b * den * q;
+  const rhsDen = den * q;
+  const rhsStr = formatFrac(rhsNum, rhsDen);
+  const signB = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+
+  const choices = makeChoices(correct, [
+    `x = ${formatFrac(p + 1, q)}`,
+    `x = ${formatFrac(-p, q)}`,
+    `x = ${formatFrac(p, q + 1)}`,
+    `x = ${formatFrac(p * den, q)}`
+  ], rng);
+
+  if (type === 'Equations Only') {
+    return {
+      prompt: `Solve for x (with fractions):  (x / ${den}) ${signB} = ${rhsStr}`,
+      correct,
+      choices,
+      steps: [
+        `Equation: (x / ${den}) ${signB} = ${rhsStr}`,
+        `${b >= 0 ? 'Subtract ' + b : 'Add ' + Math.abs(b)} on both sides: x / ${den} = ${formatFrac(p, den * q)}`,
+        `Multiply both sides by ${den}: x = ${ansStr}`
+      ]
+    };
+  } else {
+    return {
+      prompt: `A tank holds x liters of water. After using (1/${den}) of the tank and ${b >= 0 ? 'adding' : 'draining'} ${Math.abs(b)} liters, ${rhsStr} liters remain in the gauge expression (x/${den}) ${signB} = ${rhsStr}. Solve for x.`,
+      correct,
+      choices,
+      steps: [
+        `Write fraction equation: (x / ${den}) ${signB} = ${rhsStr}`,
+        `Move constant term: x / ${den} = ${formatFrac(p, den * q)}`,
+        `Multiply by ${den}: x = ${ansStr}`
+      ]
+    };
+  }
+}
+
+function genHard(type, randInt, rng, idx) {
+  // Graphing & Trigonometry solving for x
+  const useTrig = (idx % 2 === 0);
+  if (useTrig) {
+    const trigBank = [
+      { eq: '2·sin(x) = 1  (for 0° ≤ x ≤ 90°)', wp: 'A ramp rises at angle x where 2·sin(x) = 1 (0° ≤ x ≤ 90°). Solve for x.', ans: 'x = 30°', d: ['x = 45°', 'x = 60°', 'x = 90°'], steps: ['Divide by 2: sin(x) = 1/2', 'Recall unit circle: sin(30°) = 1/2', 'Therefore x = 30°'] },
+      { eq: '2·cos(x) = 1  (for 0° ≤ x ≤ 90°)', wp: 'A ladder leans at angle x where 2·cos(x) = 1 (0° ≤ x ≤ 90°). Find x.', ans: 'x = 60°', d: ['x = 30°', 'x = 45°', 'x = 0°'], steps: ['Divide by 2: cos(x) = 1/2', 'Recall unit circle: cos(60°) = 1/2', 'Therefore x = 60°'] },
+      { eq: 'tan(x) - 1 = 0  (for 0° ≤ x < 90°)', wp: 'A shadow has equal height and length so tan(x) - 1 = 0 (0° ≤ x < 90°). Solve for x.', ans: 'x = 45°', d: ['x = 30°', 'x = 60°', 'x = 15°'], steps: ['Add 1: tan(x) = 1', 'Sine equals cosine at 45°', 'Therefore x = 45°'] },
+      { eq: '√2·sin(x) = 1  (for 0° ≤ x ≤ 90°)', wp: 'A wave reaches height 1 when √2·sin(x) = 1 (0° ≤ x ≤ 90°). Solve for x.', ans: 'x = 45°', d: ['x = 30°', 'x = 60°', 'x = 90°'], steps: ['Divide by √2: sin(x) = 1/√2 = √2/2', 'Unit circle value gives x = 45°'] },
+      { eq: '2·cos(x) = √3  (for 0° ≤ x ≤ 90°)', wp: 'A spotlight beam angle x satisfies 2·cos(x) = √3 (0° ≤ x ≤ 90°). Solve for x.', ans: 'x = 30°', d: ['x = 60°', 'x = 45°', 'x = 15°'], steps: ['Divide by 2: cos(x) = √3/2', 'Unit circle gives x = 30°'] }
+    ];
+    const item = trigBank[randInt(0, trigBank.length - 1)];
+    return {
+      prompt: type === 'Equations Only' ? `Solve for x:  ${item.eq}` : item.wp,
+      correct: item.ans,
+      choices: makeChoices(item.ans, item.d, rng),
+      steps: item.steps
+    };
+  } else {
+    // Graphing intersection / x-intercept / vertex x
+    const m = randInt(2, 6);
+    const xVal = randInt(-6, 8);
+    const b = -m * xVal;
+    const signB = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+    const correct = `x = ${xVal}`;
+    const choices = makeChoices(correct, [
+      `x = ${-xVal}`,
+      `x = ${xVal + 1}`,
+      `x = ${b}`,
+      `x = ${m}`
+    ], rng);
+
+    return {
+      prompt: type === 'Equations Only'
+        ? `Graphing Lookup: Find the x-intercept (where y = 0) of the line y = ${m}x ${signB}. Solve for x.`
+        : `On a coordinate plane, a drone's altitude path follows y = ${m}x ${signB}. At what x-coordinate does it cross the x-axis (y = 0)?`,
+      correct,
+      choices,
+      svgGraph: renderLineSVG(m, b, xVal),
+      steps: [
+        `Set y = 0 for the x-intercept: 0 = ${m}x ${signB}`,
+        `Move constant: ${m}x = ${-b}`,
+        `Divide by ${m}: x = ${xVal}`
+      ]
+    };
+  }
+}
+
+function renderLineSVG(m, b, xInt) {
+  // Simple coordinate grid SVG showing the line slope visually without spoiling label
+  return `<svg width="240" height="150" viewBox="-60 -50 120 100" style="background:#090f1d;border:1px solid #334155;border-radius:8px;margin-top:10px;">
+    <line x1="-55" y1="0" x2="55" y2="0" stroke="#475569" stroke-width="1"/>
+    <line x1="0" y1="-45" x2="0" y2="45" stroke="#475569" stroke-width="1"/>
+    <line x1="${xInt*4 - 20}" y1="${20*m}" x2="${xInt*4 + 20}" y2="${-20*m}" stroke="#38bdf8" stroke-width="2.5"/>
+    <circle cx="${xInt*4}" cy="0" r="3.5" fill="#f59e0b"/>
+  </svg>`;
+}
+
+function handleAnswer(choice) {
+  state.userAnswers.push(choice);
+  if (state.currentIndex + 1 < state.questions.length) {
+    state.currentIndex++;
+    render();
+  } else {
+    finishTest();
+  }
+}
+
+function finishTest() {
+  clearInterval(state.timerInterval);
+  state.screen = 'results';
+  render();
+}
+
+function startTimer(seconds, label) {
+  state.studyMode = 'Timer';
+  state.timerSeconds = seconds;
+  state.timeLeft = seconds;
+  state.timerLabel = label;
+  state.screen = 'ready';
+  render();
+}
+
+function launchActiveSession() {
+  generateQuestions();
+  state.currentIndex = 0;
+  state.userAnswers = [];
+  state.calcUnlocked = false;
+  state.calcExpr = '';
+
+  if (state.studyMode === 'Answer Key') {
+    state.screen = 'answerKey';
+    render();
+    return;
+  }
+
+  state.screen = 'test';
+  if (state.studyMode === 'Timer') {
+    clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+      state.timeLeft--;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        finishTest();
+      } else {
+        const el = document.getElementById('timerDisplay');
+        if (el) el.textContent = formatTime(state.timeLeft);
+      }
+    }, 1000);
+  }
+  render();
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+// Calculator logic
+function openCalculator() {
+  document.getElementById('piError').textContent = '';
+  document.getElementById('piCodeInput').value = '';
+  if (state.studyMode === 'Practice' || state.calcUnlocked) {
+    document.getElementById('calcLockScreen').style.display = 'none';
+    document.getElementById('calcBody').style.display = 'block';
+  } else {
+    document.getElementById('calcLockScreen').style.display = 'block';
+    document.getElementById('calcBody').style.display = 'none';
+  }
+  openModal('calcModal');
+}
+
+function unlockCalc() {
+  const val = document.getElementById('piCodeInput').value.trim();
+  if (val === '3141592653') {
+    state.calcUnlocked = true;
+    document.getElementById('calcLockScreen').style.display = 'none';
+    document.getElementById('calcBody').style.display = 'block';
+  } else {
+    document.getElementById('piError').textContent = 'Incorrect code! Need the first 10 digits of Pi.';
+  }
+}
+
+function calcPress(ch) {
+  if (ch === 'C') state.calcExpr = '';
+  else state.calcExpr += ch;
+  document.getElementById('calcDisplay').textContent = state.calcExpr || '0';
+}
+
+function calcEval() {
+  try {
+    if (!/^[0-9+\-*/().\s]+$/.test(state.calcExpr)) throw new Error();
+    const res = Function('"use strict";return (' + state.calcExpr + ')')();
+    state.calcExpr = String(Number.isFinite(res) ? Number(res.toFixed(6)) : 'Error');
+  } catch {
+    state.calcExpr = 'Error';
+  }
+  document.getElementById('calcDisplay').textContent = state.calcExpr;
+}
+
+function confirmBlitz() {
+  closeModal('blitzModal');
+  startTimer(1800, '30 Minutes (Blitz Mode)');
+}
+
+function renderTopBar(showCalc = false) {
+  return `
+    <div class="top-bar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="badge">Seed: #${state.seed}</span>
+        ${state.screen !== 'seed' && state.screen !== 'intro' ? `<span class="badge">${state.difficulty}</span>` : ''}
+        ${state.screen === 'test' || state.screen === 'ready' || state.screen === 'answerKey' ? `<span class="badge">${state.testMode}</span>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;">
+        ${showCalc && state.studyMode !== 'Answer Key' ? `<button class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;" onclick="openCalculator()">🧮 Calculator</button>` : ''}
+        <button class="btn btn-danger" style="padding:6px 12px;font-size:0.85rem;" onclick="requestRestart()">Restart</button>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const app = document.getElementById('app');
+
+  if (state.screen === 'seed') {
+    app.innerHTML = `
+      <div style="text-align:center; padding: 16px 0;">
+        <span class="badge">STEP 1: WORLD SEED GATE</span>
+        <h1 style="margin-top:14px;">Enter 4-Digit Seed</h1>
+        <p>Same seed = identical questions. Different seed = brand-new questions.<br>Valid range: <strong>1000 – 9999</strong> (Default: <strong>6767</strong>)</p>
+        <div style="margin: 20px 0;">
+          <input type="text" id="seedInput" maxlength="4" value="${state.seed}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+          <p id="seedErr" style="color:var(--danger);font-size:0.9rem;min-height:20px;"></p>
+        </div>
+        <div class="row-actions" style="justify-content:center;">
+          <button class="btn btn-secondary" onclick="randomizeSeed()">🎲 Random Seed</button>
+          <button class="btn" onclick="submitSeed()">Lock In Seed →</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'intro') {
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <div style="text-align:center; padding: 14px 0;">
+        <h1>⚔️ X-Quest: Ultimate Algebra Arena</h1>
+        <p style="max-width: 560px; margin: 0 auto 20px;">
+          Master the art of solving for <strong>x</strong> across 20 randomized challenges.
+          Choose your difficulty, pick your problem style, and conquer Practice, Timed, or Answer Key modes!
+        </p>
+        <div class="row-actions" style="justify-content:center;">
+          <button class="btn btn-secondary" onclick="state.screen='seed';render()">← Back to Seed</button>
+          <button class="btn" onclick="state.screen='difficulty';render()">Enter X-Quest →</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'difficulty') {
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <h2>Select Difficulty Level</h2>
+      <p>Choose how tough your solving-for-x problems will be:</p>
+      <div class="grid-options">
+        <button class="option-card" onclick="state.difficulty='Easy';state.screen='testMode';render()">
+          <h3>🟢 Easy</h3>
+          <span>Classic linear equations & word problems solving for x.</span>
+        </button>
+        <button class="option-card" onclick="state.difficulty='Normal';state.screen='testMode';render()">
+          <h3>🟡 Normal</h3>
+          <span>Adds fractions and rational coefficients into the mix.</span>
+        </button>
+        <button class="option-card" onclick="state.difficulty='Hard';state.screen='testMode';render()">
+          <h3>🔴 Hard</h3>
+          <span>Adds coordinate graphing x-intercepts and trigonometry!</span>
+        </button>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-secondary" onclick="state.screen='intro';render()">← Back</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'testMode') {
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <h2>Select Problem Mode</h2>
+      <p>Pick what kind of questions you want to face:</p>
+      <div class="grid-options">
+        <button class="option-card" onclick="state.testMode='Equations Only';state.screen='studyMode';render()">
+          <h3>➗ Equations Only</h3>
+          <span>Pure algebra equations—straight to solving for x.</span>
+        </button>
+        <button class="option-card" onclick="state.testMode='Word Problem';state.screen='studyMode';render()">
+          <h3>📖 Word Problem</h3>
+          <span>Real-world scenarios where you translate and solve for x.</span>
+        </button>
+        <button class="option-card" onclick="state.testMode='Mixed';state.screen='studyMode';render()">
+          <h3>🔀 Mixed</h3>
+          <span>Alternating blend of raw equations and word problems.</span>
+        </button>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-secondary" onclick="state.screen='difficulty';render()">← Back</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'studyMode') {
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <h2>Select Study / Timer Mode</h2>
+      <p>Choose your pace, take a timed exam, or view the Answer Key:</p>
+      <div class="grid-options">
+        <button class="option-card" onclick="state.studyMode='Practice';state.screen='ready';render()">
+          <h3>🧠 Practice Mode</h3>
+          <span>No timer. Step-by-step hints shown on every question + free calculator.</span>
+        </button>
+        <button class="option-card" onclick="startTimer(3600, '1 Hour (Normal Test)')">
+          <h3>⏱️ 1 Hour (Normal Test)</h3>
+          <span>Standard 60-minute paced exam.</span>
+        </button>
+        <button class="option-card" onclick="startTimer(2700, '45 Minutes (Paced-Test)')">
+          <h3>⏳ 45 Minutes (Paced-Test)</h3>
+          <span>Steady 45-minute challenge.</span>
+        </button>
+        <button class="option-card" onclick="openModal('blitzModal')">
+          <h3>⚡ 30 Minutes (Blitz Mode)</h3>
+          <span>High-speed 30-minute sprint (Warning required).</span>
+        </button>
+        <button class="option-card" onclick="startTimer(600, '10 Minutes (Hyper-Overdrive)')">
+          <h3>🔥 10 Minutes (Hyper-Overdrive)</h3>
+          <span>Extreme 10-minute boss rush!</span>
+        </button>
+        <button class="option-card" onclick="state.studyMode='Answer Key';state.screen='ready';render()">
+          <h3>🗝️ Answer Key</h3>
+          <span>View all 20 randomized questions & answers in a list (No calculator).</span>
+        </button>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-secondary" onclick="state.screen='testMode';render()">← Back</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'ready') {
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <div style="text-align:center; padding: 16px 0;">
+        <h2>Ready to Launch?</h2>
+        <p>
+          <strong>Seed:</strong> #${state.seed} &nbsp;|&nbsp;
+          <strong>Difficulty:</strong> ${state.difficulty} &nbsp;|&nbsp;
+          <strong>Test Mode:</strong> ${state.testMode} &nbsp;|&nbsp;
+          <strong>Format:</strong> ${state.studyMode === 'Timer' ? state.timerLabel : state.studyMode}
+        </p>
+        ${state.studyMode !== 'Answer Key' ? `<p style="color:var(--warn);font-size:0.92rem;">Note: Clicking an answer immediately moves to the next question—no going back!</p>` : ''}
+        <div class="row-actions" style="justify-content:center;">
+          <button class="btn btn-secondary" onclick="state.screen='studyMode';render()">← Back</button>
+          <button class="btn btn-success" onclick="launchActiveSession()">Start Now 🚀</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'test') {
+    const q = state.questions[state.currentIndex];
+    app.innerHTML = `
+      ${renderTopBar(true)}
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;color:var(--accent);">Question ${state.currentIndex + 1} of ${state.questions.length}</span>
+        ${state.studyMode === 'Timer' ? `<span class="badge" style="color:var(--warn);font-size:1rem;">⏱️ <span id="timerDisplay">${formatTime(state.timeLeft)}</span></span>` : `<span class="badge">Practice Mode (No Timer)</span>`}
+      </div>
+      <div class="question-box">
+        <div>${q.prompt}</div>
+        ${q.svgGraph ? q.svgGraph : ''}
+      </div>
+      ${state.studyMode === 'Practice' ? `
+        <div class="step-box">
+          <strong>Step-by-Step Guide:</strong>
+          <ol style="margin:6px 0 0 18px;padding:0;">
+            ${q.steps.map(s => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+      ` : ''}
+      <div class="choices">
+        ${q.choices.map(c => `<button class="choice-btn" onclick="handleAnswer('${c.replace(/'/g, "\\'")}')">${c}</button>`).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'answerKey') {
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <h2>🗝️ Answer Key (Seed #${state.seed})</h2>
+      <p>All 20 questions and solutions for <strong>${state.difficulty} — ${state.testMode}</strong>:</p>
+      <div style="max-height: 460px; overflow-y: auto; padding-right: 6px;">
+        ${state.questions.map((q, i) => `
+          <div class="answer-key-item">
+            <div style="font-weight:700;margin-bottom:4px;">Q${i + 1}. ${q.prompt}</div>
+            <div style="color:var(--success);font-weight:700;">Answer: ${q.correct}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-secondary" onclick="state.screen='studyMode';render()">← Back to Modes</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === 'results') {
+    let right = 0;
+    const missed = [];
+    state.questions.forEach((q, idx) => {
+      const userAns = state.userAnswers[idx] || '(No Answer - Time Expired)';
+      if (userAns === q.correct) right++;
+      else missed.push({ num: idx + 1, prompt: q.prompt, userAns, correct: q.correct });
+    });
+    const wrong = state.questions.length - right;
+    const pct = Math.round((right / state.questions.length) * 100);
+    const letter = pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F';
+
+    let outcomeHTML = '';
+    if (state.studyMode === 'Timer') {
+      if (pct <= 69) {
+        outcomeHTML = `
+          <div class="shutdown-banner">
+            <h2 style="color:var(--danger);margin-bottom:6px;">🛑 SCORE ${pct}% — CLOSE YOUR COMPUTER OR TURN OFF YOUR PHONE!</h2>
+            <p style="color:#fecaca;margin:0;">You scored 69% or below. Step away, power down your device, and review what you missed below!</p>
+          </div>
+        `;
+      } else {
+        outcomeHTML = `
+          <div class="arcade-banner">
+            <h2 style="color:var(--success);margin-bottom:6px;">🎉 SCORE ${pct}% — YOU PASSED! 10 MATH MINI-GAMES UNLOCKED!</h2>
+            <p style="color:#dcfce7;">You don't have to do anything else—enjoy 10 built-in math arcade games right below!</p>
+            <div class="games-grid">
+              ${[
+                '1. Prime Blaster', '2. X-Factor Sprint', '3. Mental Math Blitz', '4. Number Guess AI', '5. Angle Estimator',
+                '6. Fraction Duel', '7. Fibo Sequence', '8. Modulo Rush', '9. Square Root Pop', '10. Pi Memory Test'
+              ].map((g, gi) => `<button class="game-card" onclick="launchMiniGame(${gi})">${g}</button>`).join('')}
+            </div>
+            <div id="miniGameArena" style="margin-top:16px;"></div>
+          </div>
+        `;
+      }
+    }
+
+    app.innerHTML = `
+      ${renderTopBar(false)}
+      <h2>📊 Test Results — Grade: ${letter} (${pct}%)</h2>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;">
+        <span class="badge" style="color:var(--success);font-size:1rem;">✅ Right: ${right}</span>
+        <span class="badge" style="color:var(--danger);font-size:1rem;">❌ Wrong: ${wrong}</span>
+        <span class="badge" style="font-size:1rem;">🏆 Grade: ${letter} (${pct}%)</span>
+      </div>
+      ${outcomeHTML}
+      <h3>Review Missed Questions (${missed.length})</h3>
+      ${missed.length === 0 ? `<p style="color:var(--success);">Flawless victory! Zero questions missed.</p>` : `
+        <div style="max-height: 300px; overflow-y: auto;">
+          ${missed.map(m => `
+            <div class="answer-key-item">
+              <div style="font-weight:700;">Q${m.num}. ${m.prompt}</div>
+              <div style="color:var(--danger);font-size:0.9rem;">Your Answer: ${m.userAns}</div>
+              <div style="color:var(--success);font-size:0.9rem;">Correct Answer: ${m.correct}</div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+      <div class="row-actions">
+        <button class="btn" onclick="state.screen='studyMode';render()">Play Another Mode</button>
+      </div>
+    `;
+  }
+}
+
+function randomizeSeed() {
+  const s = Math.floor(Math.random() * 9000) + 1000;
+  document.getElementById('seedInput').value = s;
+  document.getElementById('seedErr').textContent = '';
+}
+
+function submitSeed() {
+  const val = parseInt(document.getElementById('seedInput').value, 10);
+  if (isNaN(val) || val < 1000 || val > 9999) {
+    document.getElementById('seedErr').textContent = 'Please enter a valid 4-digit number between 1000 and 9999.';
+    return;
+  }
+  state.seed = val;
+  state.screen = 'intro';
+  render();
+}
+
+// 10 Built-in Mini-Games for >= 70% Reward
+let mgScore = 0, mgTarget = 0, mgAns = 0, mgExtra = null;
+function launchMiniGame(id) {
+  mgScore = 0;
+  const arena = document.getElementById('miniGameArena');
+  if (id === 0) { // Prime Blaster
+    nextPrimeRound(arena);
+  } else if (id === 1) { // X-Factor Sprint
+    nextXRound(arena);
+  } else if (id === 2) { // Mental Math Blitz
+    nextArithRound(arena);
+  } else if (id === 3) { // Number Guess 1-100
+    mgTarget = Math.floor(Math.random() * 100) + 1;
+    arena.innerHTML = `<div class="question-box"><h4>🎯 Game 4: Guess the Number (1–100)</h4><input type="number" id="g4In" placeholder="1-100"/><button class="btn" style="margin-left:8px;" onclick="checkG4()">Guess</button><p id="g4Msg"></p></div>`;
+  } else if (id === 4) { // Angle Estimator
+    mgTarget = (Math.floor(Math.random() * 16) + 1) * 10;
+    const rad = mgTarget * Math.PI / 180;
+    arena.innerHTML = `<div class="question-box"><h4>📐 Game 5: Estimate the Angle (Degrees)</h4>
+      <svg width="160" height="110" viewBox="0 0 160 110"><line x1="20" y1="90" x2="140" y2="90" stroke="#38bdf8" stroke-width="3"/><line x1="20" y1="90" x2="${20 + 100*Math.cos(rad)}" y2="${90 - 100*Math.sin(rad)}" stroke="#f59e0b" stroke-width="3"/></svg>
+      <div><input type="number" id="g5In" placeholder="Deg"/><button class="btn" style="margin-left:8px;" onclick="checkG5()">Check</button></div><p id="g5Msg"></p></div>`;
+  } else if (id === 5) { // Fraction Duel
+    const n1 = Math.floor(Math.random()*5)+1, d1 = Math.floor(Math.random()*6)+2;
+    const n2 = Math.floor(Math.random()*5)+1, d2 = Math.floor(Math.random()*6)+2;
+    mgAns = (n1/d1 >= n2/d2) ? 1 : 2;
+    arena.innerHTML = `<div class="question-box"><h4>🍕 Game 6: Which Fraction is Larger or Equal?</h4>
+      <button class="btn" onclick="checkG6(1)">${n1}/${d1}</button> <button class="btn" onclick="checkG6(2)">${n2}/${d2}</button><p id="g6Msg"></p></div>`;
+  } else if (id === 6) { // Fibo Sequence
+    const a = Math.floor(Math.random()*6)+1, b = Math.floor(Math.random()*6)+2;
+    mgAns = a + b + b;
+    arena.innerHTML = `<div class="question-box"><h4>🌀 Game 7: Complete the Fibonacci Pattern</h4><p>${a}, ${b}, ${a+b}, <strong>?</strong></p>
+      <input type="number" id="g7In"/><button class="btn" style="margin-left:8px;" onclick="checkG7()">Submit</button><p id="g7Msg"></p></div>`;
+  } else if (id === 7) { // Modulo Rush
+    const a = Math.floor(Math.random()*40)+15, b = Math.floor(Math.random()*7)+3;
+    mgAns = a % b;
+    arena.innerHTML = `<div class="question-box"><h4>➗ Game 8: Remainder Rush (${a} mod ${b})</h4>
+      <input type="number" id="g8In"/><button class="btn" style="margin-left:8px;" onclick="checkG8()">Submit</button><p id="g8Msg"></p></div>`;
+  } else if (id === 8) { // Square Root Pop
+    const r = Math.floor(Math.random()*14)+2;
+    mgAns = r;
+    arena.innerHTML = `<div class="question-box"><h4>√ Game 9: Instant Square Root — √${r*r} = ?</h4>
+      <input type="number" id="g9In"/><button class="btn" style="margin-left:8px;" onclick="checkG9()">Submit</button><p id="g9Msg"></p></div>`;
+  } else if (id === 9) { // Pi Memory Test
+    arena.innerHTML = `<div class="question-box"><h4>🥧 Game 10: Type as many digits of Pi as you know!</h4>
+      <input type="text" id="g10In" placeholder="3.14159..." style="max-width:340px;"/><button class="btn" style="margin-left:8px;" onclick="checkG10()">Score Pi</button><p id="g10Msg"></p></div>`;
+  }
+}
+
+function isPrime(n) { if (n < 2) return false; for (let i=2;i*i<=n;i++) if (n%i===0) return false; return true; }
+function nextPrimeRound(arena) {
+  mgTarget = Math.floor(Math.random()*50)+2;
+  arena.innerHTML = `<div class="question-box"><h4>🚀 Game 1: Prime Blaster (Streak: ${mgScore})</h4><p>Is <strong>${mgTarget}</strong> a Prime Number?</p>
+    <button class="btn btn-success" onclick="ansPrime(true)">Yes, Prime</button> <button class="btn btn-danger" onclick="ansPrime(false)">Not Prime</button></div>`;
+}
+function ansPrime(guess) {
+  const arena = document.getElementById('miniGameArena');
+  if (guess === isPrime(mgTarget)) { mgScore++; nextPrimeRound(arena); }
+  else { arena.innerHTML = `<div class="question-box"><p style="color:var(--danger);">Game Over! ${mgTarget} is ${isPrime(mgTarget)?'Prime':'Composite'}. Final Streak: ${mgScore}</p></div>`; }
+}
+
+function nextXRound(arena) {
+  const x = Math.floor(Math.random()*12)+1, a = Math.floor(Math.random()*7)+2;
+  mgAns = x;
+  arena.innerHTML = `<div class="question-box"><h4>⚡ Game 2: X-Factor Sprint (Score: ${mgScore})</h4><p>Quick! ${a}x = ${a*x} → x = ?</p>
+    <input type="number" id="g2In"/><button class="btn" style="margin-left:8px;" onclick="ansX()">Go</button></div>`;
+}
+function ansX() {
+  const v = Number(document.getElementById('g2In').value);
+  const arena = document.getElementById('miniGameArena');
+  if (v === mgAns) { mgScore++; nextXRound(arena); }
+  else { arena.innerHTML = `<div class="question-box"><p style="color:var(--danger);">Missed! Answer was ${mgAns}. Score: ${mgScore}</p></div>`; }
+}
+
+function nextArithRound(arena) {
+  const a = Math.floor(Math.random()*25)+5, b = Math.floor(Math.random()*25)+5;
+  mgAns = a + b;
+  arena.innerHTML = `<div class="question-box"><h4>🔥 Game 3: Mental Math Blitz (Score: ${mgScore})</h4><p>${a} + ${b} = ?</p>
+    <input type="number" id="g3In"/><button class="btn" style="margin-left:8px;" onclick="ansArith()">Go</button></div>`;
+}
+function ansArith() {
+  const v = Number(document.getElementById('g3In').value);
+  const arena = document.getElementById('miniGameArena');
+  if (v === mgAns) { mgScore++; nextArithRound(arena); }
+  else { arena.innerHTML = `<div class="question-box"><p style="color:var(--danger);">Streak ended at ${mgScore}! Answer was ${mgAns}.</p></div>`; }
+}
+
+function checkG4() {
+  const v = Number(document.getElementById('g4In').value);
+  const msg = document.getElementById('g4Msg');
+  if (v === mgTarget) msg.innerHTML = `<span style="color:var(--success);">🎉 Bullseye! It was ${mgTarget}!</span>`;
+  else msg.textContent = v < mgTarget ? 'Too low! Try higher.' : 'Too high! Try lower.';
+}
+function checkG5() {
+  const v = Number(document.getElementById('g5In').value);
+  const diff = Math.abs(v - mgTarget);
+  document.getElementById('g5Msg').innerHTML = `Actual angle: <strong>${mgTarget}°</strong> (You were off by ${diff}°)`;
+}
+function checkG6(pick) {
+  document.getElementById('g6Msg').innerHTML = pick === mgAns ? `<span style="color:var(--success);">✅ Correct!</span>` : `<span style="color:var(--danger);">❌ Not quite!</span>`;
+}
+function checkG7() {
+  const v = Number(document.getElementById('g7In').value);
+  document.getElementById('g7Msg').innerHTML = v === mgAns ? `<span style="color:var(--success);">✅ Nailed it (${mgAns})!</span>` : `<span style="color:var(--danger);">❌ It was ${mgAns}.</span>`;
+}
+function checkG8() {
+  const v = Number(document.getElementById('g8In').value);
+  document.getElementById('g8Msg').innerHTML = v === mgAns ? `<span style="color:var(--success);">✅ Spot on (${mgAns})!</span>` : `<span style="color:var(--danger);">❌ Remainder was ${mgAns}.</span>`;
+}
+function checkG9() {
+  const v = Number(document.getElementById('g9In').value);
+  document.getElementById('g9Msg').innerHTML = v === mgAns ? `<span style="color:var(--success);">✅ Correct (${mgAns})!</span>` : `<span style="color:var(--danger);">❌ Answer was ${mgAns}.</span>`;
+}
+function checkG10() {
+  const pi = "3.14159265358979323846264338327950288419716939937510";
+  const v = document.getElementById('g10In').value.trim();
+  let matched = 0;
+  for (let i = 0; i < Math.min(v.length, pi.length); i++) {
+    if (v[i] === pi[i]) matched++; else break;
+  }
+  document.getElementById('g10Msg').innerHTML = `<span style="color:var(--success);">You matched ${matched} characters of Pi accurately!</span>`;
+}
+
+render();
+</script>
+</body>
+</html>
